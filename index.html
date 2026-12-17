@@ -625,7 +625,7 @@ $('plans').addEventListener('click',e=>{
   goals={...goals,months,years:{...goals.years,[y]:p.ano}};
   render();putGoals();
   undoFn=()=>{goals=prev;render();putGoals()};
-  toast(`Plano ${p.nome} aplicado de ${MESES[m-1]} a dezembro de ${y}.`,true);
+  toast(m===12?`Plano ${p.nome} aplicado em dezembro e no desafio de ${y}.`:`Plano ${p.nome} aplicado de ${MESES[m-1]} a dezembro de ${y}.`,true);
 });
 
 /* ---------- goals ---------- */
