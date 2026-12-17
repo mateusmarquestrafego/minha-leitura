@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir mesmo sem internet.
 // Arquivos do app: rede primeiro (pega atualizações), cache se offline. Supabase nunca é cacheado.
-const CACHE = 'leitura-v2';
+const CACHE = 'leitura-v3';
 const APP = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 
