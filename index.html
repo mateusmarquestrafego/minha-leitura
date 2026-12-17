@@ -608,13 +608,13 @@ $('lForm').addEventListener('submit',async e=>{
   if(r.error){$('lErr').textContent=r.error.code==='invalid_credentials'?'Código incorreto.':'Não deu para entrar: '+r.error.message;return}
   $('lCode').value='';$('login').hidden=true;pull();
 });
-$('logout').onclick=async()=>{if(db)await db.auth.signOut();books=[];goals={months:{},years:{}};outbox={};try{localStorage.removeItem(LS)}catch(e){}render();showLogin()};
+$('logout').onclick=async()=>{if(Object.keys(outbox).length&&!$('logout').dataset.sure){$('logout').dataset.sure=1;toast('Há alterações ainda não enviadas. Toque em Sair de novo para descartar.');return}if(db)await db.auth.signOut({scope:'local'});books=[];goals={months:{},years:{}};outbox={};try{localStorage.removeItem(LS)}catch(e){}render();showLogin()};
 
 const CFG=window.LEITURA_CONFIG||{};
 loadLocal();route();render();
 (async()=>{
   if(!window.supabase||!CFG.url){mode='offline';render();if(!books.length&&!navigator.onLine)toast('Sem internet: abra de novo quando conectar.');return}
-  db=window.supabase.createClient(CFG.url,CFG.anon,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'minhaLeitura.auth'}});
+  db=window.supabase.createClient(CFG.url,CFG.anon,{auth:{persistSession:true,autoRefreshToken:true}});
   const {data}=await db.auth.getSession();
   if(!data.session){showLogin();return}
   pull();
