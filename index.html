@@ -149,6 +149,14 @@ label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
 label.f input,label.f select,label.f textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:44px;font-size:16px;font-weight:400;width:100%}
 label.f textarea{min-height:90px;resize:vertical}
 .gstat{display:grid;gap:8px;margin-top:18px}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.plan{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px;text-align:left;display:grid;gap:6px;align-content:start;min-height:44px}
+.plan:hover{border-color:var(--muted)}
+.plan[aria-pressed=true]{border-color:var(--accent)}
+.plan .lv{display:flex;gap:3px}.plan .lv i{width:14px;height:6px;border-radius:3px;background:var(--line)}.plan .lv i.on{background:var(--accent)}
+.plan b{font-family:Fraunces,serif;font-size:19px;line-height:1.15}
+.plan .n{font-size:15px;font-weight:600}
+.plan .d{font-size:13px;color:var(--muted);line-height:1.4}
 .gstat .pline{font-size:15px}
 .list{display:grid;gap:8px;margin-top:10px}
 .li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px}
@@ -228,6 +236,11 @@ dialog::backdrop{background:rgba(8,12,30,.55)}
     <div class="head">
       <h2>Metas</h2>
       <div class="mnav"><button class="iconbtn" id="mPrev" aria-label="Mês anterior">‹</button><b id="mLabel"></b><button class="iconbtn" id="mNext" aria-label="Próximo mês">›</button></div>
+    </div>
+    <div class="panel">
+      <h3>Planos prontos</h3>
+      <p class="small muted" style="margin:-6px 0 14px">Escolha um nível e ele preenche as metas de livros e páginas do mês escolhido até dezembro, além do desafio do ano. Conta com um livro médio de 300 páginas. Depois você pode ajustar mês a mês.</p>
+      <div class="plans" id="plans"></div>
     </div>
     <div class="cols">
       <div class="panel">
@@ -452,7 +465,7 @@ function renderShelf(){
 }
 
 function renderGoals(){
-  $('mLabel').textContent=monthLabel(curMonth);
+  $('mLabel').textContent=monthLabel(curMonth);renderPlans();
   const g=goals.months[curMonth]||{};
   if(document.activeElement!==$('gBooks'))$('gBooks').value=g.books||'';
   if(document.activeElement!==$('gPages'))$('gPages').value=g.pages||'';
@@ -583,7 +596,37 @@ $('dDel').onclick=()=>{
   books=books.filter(x=>x.id!==b.id);lastDeleted=b;dlg.close();render();delBook(b.id);
   toast(`“${b.title}” excluído.`,true);
 };
-$('tUndo').onclick=()=>{if(lastDeleted){books.push(lastDeleted);render();putBook(lastDeleted);lastDeleted=null;hideToast()}};
+let undoFn=null;
+$('tUndo').onclick=()=>{if(undoFn){undoFn();undoFn=null}else if(lastDeleted){books.push(lastDeleted);render();putBook(lastDeleted);lastDeleted=null}hideToast()};
+
+/* ---------- planos prontos ---------- */
+// Referências: o brasileiro lê ~2 a 5 livros por ano (Retratos da Leitura); 12/ano é a meta clássica de "um por mês";
+// 52/ano é o desafio "um livro por semana"; 100+/ano é o ritmo dos leitores mais intensos dos desafios anuais.
+const PLANS=[
+  {id:'iniciante',nome:'Iniciante',mes:1,ano:12,pag:300,d:'Um livro por mês. Uns 10 minutos ou 10 páginas por dia, já acima da média do país.'},
+  {id:'regular',nome:'Leitor regular',mes:2,ano:24,pag:600,d:'Um livro a cada duas semanas. Cerca de 20 páginas por dia, tipo antes de dormir.'},
+  {id:'intermediario',nome:'Intermediário',mes:3,ano:36,pag:900,d:'Três por mês. Uns 30 minutos por dia, dá para alternar ficção e não ficção.'},
+  {id:'avancado',nome:'Avançado',mes:4,ano:52,pag:1200,d:'O desafio “um livro por semana”: 52 no ano, cerca de 40 páginas por dia.'},
+  {id:'devorador',nome:'Devorador',mes:5,ano:60,pag:1500,d:'Cinco por mês. Uma hora de leitura por dia, quase sempre com um livro na bolsa.'},
+  {id:'mestre',nome:'Mestre dos livros',mes:8,ano:100,pag:2400,d:'Cem livros no ano. Umas 80 páginas por dia, nível dos maiores leitores dos desafios anuais.'},
+];
+function renderPlans(){
+  const g=goals.months[curMonth]||{}, y=curMonth.slice(0,4), yg=goals.years[y]||0;
+  $('plans').innerHTML=PLANS.map((p,i)=>`<button type="button" class="plan" data-plan="${p.id}" aria-pressed="${g.books===p.mes&&g.pages===p.pag&&yg===p.ano}">
+    <span class="lv">${PLANS.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</span>
+    <b>${p.nome}</b><span class="n">${p.mes} livro${p.mes>1?'s':''} por mês · ${p.ano} no ano</span>
+    <span class="d">${p.d} Meta: ${p.pag.toLocaleString('pt-BR')} páginas/mês.</span></button>`).join('');
+}
+$('plans').addEventListener('click',e=>{
+  const b=e.target.closest('[data-plan]');if(!b)return;
+  const p=PLANS.find(x=>x.id===b.dataset.plan), prev=JSON.parse(JSON.stringify(goals));
+  const [y,m]=curMonth.split('-').map(Number), months={...goals.months};
+  for(let i=m;i<=12;i++)months[y+'-'+pad(i)]={books:p.mes,pages:p.pag};
+  goals={...goals,months,years:{...goals.years,[y]:p.ano}};
+  render();putGoals();
+  undoFn=()=>{goals=prev;render();putGoals()};
+  toast(`Plano ${p.nome} aplicado de ${MESES[m-1]} a dezembro de ${y}.`,true);
+});
 
 /* ---------- goals ---------- */
 const shift=n=>{const [y,m]=curMonth.split('-').map(Number),d=new Date(y,m-1+n,1);curMonth=d.getFullYear()+'-'+pad(d.getMonth()+1);renderGoals()};
