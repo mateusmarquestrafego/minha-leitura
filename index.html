@@ -208,7 +208,8 @@ header::after{width:320px;height:320px;background:#ff6a3d;bottom:-220px;left:-60
 .decor .st{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;animation:twinkle var(--t) ease-in-out infinite}
 .logo svg{animation:wave 4s ease-in-out infinite;transform-origin:50% 80%}
 
-nav{position:relative;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav{position:relative;scrollbar-width:none;flex:none;overflow:visible!important}nav::-webkit-scrollbar{display:none;width:0;height:0}
+@media(max-width:520px){nav{flex:1 1 auto;overflow-x:auto!important;overflow-y:hidden!important}}
 nav .pill{position:absolute;top:0;height:100%;border-radius:999px;background:rgba(255,255,255,.16);transition:left .35s cubic-bezier(.3,1.4,.5,1),width .35s;z-index:0}
 nav a{position:relative;z-index:1;transition:opacity .2s}
 nav a[aria-current=page]{background:none}
