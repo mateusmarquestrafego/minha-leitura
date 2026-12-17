@@ -208,7 +208,7 @@ header::after{width:320px;height:320px;background:#ff6a3d;bottom:-220px;left:-60
 .decor .st{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;animation:twinkle var(--t) ease-in-out infinite}
 .logo svg{animation:wave 4s ease-in-out infinite;transform-origin:50% 80%}
 
-nav{position:relative}
+nav{position:relative;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 nav .pill{position:absolute;top:0;height:100%;border-radius:999px;background:rgba(255,255,255,.16);transition:left .35s cubic-bezier(.3,1.4,.5,1),width .35s;z-index:0}
 nav a{position:relative;z-index:1;transition:opacity .2s}
 nav a[aria-current=page]{background:none}
@@ -531,7 +531,7 @@ function renderHero(){
   const yk=String(n.getFullYear()), yg=goals.years[yk]||0, yd=finishedIn(yk).length;
   $('goalCard').innerHTML=`
     <div class="ringRow">
-      <div class="ring${gb&&done>=gb?' met':''}"><svg width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ffb14a"/></linearGradient></defs><circle cx="64" cy="64" r="54" fill="none" stroke="var(--line)" stroke-width="12"/><circle class="ringp" cx="64" cy="64" r="54" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${C*(1-frac)}"/></svg><b>${done}${gb?'/'+gb:''}<small>livros</small></b></div>
+      <div class="ring${gb&&done>=gb?' met':''}"><svg width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ffb14a"/></linearGradient></defs><circle cx="64" cy="64" r="54" fill="none" stroke="var(--line)" stroke-width="12"/><circle class="ringp" cx="64" cy="64" r="54" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${C*(1-frac)}"/></svg><b>${done}${gb?'/'+gb:''}<small>${(gb||done)===1?'livro':'livros'}</small></b></div>
       <div><h3>Meta de ${MESES[n.getMonth()]}</h3><p class="small muted" style="margin:4px 0 10px">${gb?(done>=gb?'Meta batida!':`Faltam ${gb-done} livro${gb-done>1?'s':''}`):'Sem meta definida'}</p><a href="#metas" class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center;font-size:14px">${gb?'Ajustar meta':'Definir meta'}</a></div>
     </div>
     ${g.pages?`<div><div class="pline small" style="margin-bottom:6px"><span>Páginas no mês</span><b>${pg} / ${g.pages}</b></div><div class="bar"><i style="width:${Math.min(100,pg/g.pages*100)}%"></i></div></div>`:''}
